@@ -1,8 +1,8 @@
 // ==========================================
 // CONFIGURATION SUPABASE
 // ==========================================
-const SUPABASE_URL = 'https://VOTRE-PROJET.supabase.co';
-const SUPABASE_ANON_KEY = 'VOTRE_CLE_ANON_OU_PUBLISHABLE';
+const SUPABASE_URL = 'https://xvvfunmupbyhsakrhehi.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_rdRj5iDUOeuovbtq7buqhQ_-vLv_OaZ';
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const TABLE_NAME = 'wishlist_items';
