@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma Wishlist Partagée - V1</title>
+  <link rel="stylesheet" href="Wishlist.css">
+</head>
+<body>
+
+  <!-- En-tête principal -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <span class="logo-icon">🎁</span>
+        <div>
+          <h1>Ma Wishlist</h1>
+          <p class="subtitle">Liste de souhaits partagée</p>
+        </div>
+      </div>
+
+      <div class="admin-controls">
+        <span id="roleBadge" class="role-badge guest">👀 Mode Invité</span>
+        <button id="toggleAdminBtn" class="btn btn-outline">🔐 Espace Propriétaire</button>
+        <button id="changePinBtn" class="btn btn-ghost hidden" title="Changer le code PIN">⚙️ PIN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Panneau Propriétaire (Visible uniquement une fois connecté avec le PIN) -->
+    <section id="adminPanel" class="card admin-panel hidden">
+      <div class="panel-header">
+        <h2>➕ Ajouter un article à la wishlist</h2>
+        <button id="resetDemoBtn" class="btn btn-sm btn-ghost" title="Réinitialiser les données de démo">🔄 Réinitialiser démo</button>
+      </div>
+
+      <form id="addItemForm" class="add-form">
+        <div class="form-group">
+          <label for="itemName">Nom de l'article *</label>
+          <input type="text" id="itemName" placeholder="Ex: Guitare acoustique Yamaha" required>
+        </div>
+
+        <div class="form-group">
+          <label for="itemCategory">Catégorie *</label>
+          <div class="category-input-wrapper">
+            <select id="itemCategory" required>
+              <option value="Sport">Sport</option>
+              <option value="Musique">Musique</option>
+              <option value="Tech">Tech</option>
+              <option value="Livres">Livres</option>
+              <option value="__new__">+ Nouvelle catégorie...</option>
+            </select>
+            <input type="text" id="newCategoryInput" class="hidden" placeholder="Nom de la catégorie">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="itemPrice">Prix (€) <span class="optional">(optionnel)</span></label>
+          <input type="number" id="itemPrice" step="0.01" min="0" placeholder="Ex: 149.99">
+        </div>
+
+        <div class="form-group">
+          <label for="itemLink">Lien vers l'article <span class="optional">(optionnel)</span></label>
+          <input type="url" id="itemLink" placeholder="https://...">
+        </div>
+
+        <div class="form-group full-width">
+          <label for="itemImage">URL de la photo <span class="optional">(optionnel - image générée automatiquement si vide)</span></label>
+          <input type="url" id="itemImage" placeholder="https://exemple.com/photo.jpg">
+        </div>
+
+        <div class="form-actions full-width">
+          <button type="submit" class="btn btn-primary">Ajouter à la liste</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Barre de navigation par catégories & outils de tri/filtre -->
+    <section class="controls-bar">
+      <!-- Onglets Catégories -->
+      <div id="categoryTabs" class="category-tabs" role="tablist">
+        <!-- Généré dynamiquement en JS -->
+      </div>
+
+      <!-- Recherche, Filtre d'état et Tri -->
+      <div class="filters-row">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="🔍 Rechercher un article...">
+        </div>
+
+        <div class="select-group">
+          <label for="statusFilter">État :</label>
+          <select id="statusFilter">
+            <option value="all">Tous les états</option>
+            <option value="normal">Disponibles (Normal)</option>
+            <option value="purchased">Déjà achetés</option>
+            <option value="abandoned">Abandons d'achat</option>
+          </select>
+        </div>
+
+        <div class="select-group">
+          <label for="sortSelect">Trier par :</label>
+          <select id="sortSelect">
+            <option value="alpha" selected>Ordre alphabétique (A → Z)</option>
+            <option value="price_asc">Prix croissant (€ ↑)</option>
+            <option value="date_desc">Date d'arrivée (Plus récent)</option>
+            <option value="date_asc">Date d'arrivée (Plus ancien)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistiques rapides -->
+    <div id="statsBar" class="stats-bar"></div>
+
+    <!-- Grille des articles -->
+    <section id="wishlistGrid" class="wishlist-grid">
+      <!-- Généré dynamiquement en JS -->
+    </section>
+
+  </main>
+
+  <!-- Modale : Connexion Propriétaire (PIN) -->
+  <div id="pinModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box">
+      <h3 id="pinModalTitle">🔐 Accès Propriétaire</h3>
+      <p id="pinModalDesc">Entrez votre code PIN pour gérer la wishlist (Code par défaut : <strong>1234</strong>).</p>
+      <form id="pinForm">
+        <input type="password" id="pinInput" maxlength="8" placeholder="Code PIN" required autocomplete="off">
+        <p id="pinError" class="error-text hidden">Code PIN incorrect.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost close-modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale : Marquer comme acheté -->
+  <div id="buyModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box">
+      <h3>🎉 Offrir cet article</h3>
+      <p>Vous êtes sur le point de réserver : <strong id="buyItemTitle"></strong></p>
+      <form id="buyForm">
+        <input type="hidden" id="buyItemId">
+        <div class="form-group">
+          <label for="buyerNameInput">Votre prénom (ou pseudo) *</label>
+          <input type="text" id="buyerNameInput" placeholder="Ex: Camille" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost close-modal">Annuler</button>
+          <button type="submit" class="btn btn-success">Confirmer l'achat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="Wishlist.js"></script>
+</body>
+</html>
